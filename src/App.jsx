@@ -21,16 +21,16 @@ import {
 const RRS_CODES = ['FIN', 'OCS', 'DSQ', 'DNF', 'DNS', 'RET', 'DNC', 'ZFP', 'RDG'];
 
 const INITIAL_BOATS = [
-  { id: 'b-101', sailNumber: 'R19-101', name: 'Sea Lark', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-102', sailNumber: 'R19-102', name: 'Marsh Hen', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-103', sailNumber: 'R19-103', name: 'Skidaway Breeze', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-104', sailNumber: 'R19-104', name: 'Osprey', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-105', sailNumber: 'R19-105', name: 'Tidewater', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-106', sailNumber: 'R19-106', name: 'Salt Marsh', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-107', sailNumber: 'R19-107', name: 'Wassaw Star', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-108', sailNumber: 'R19-108', name: 'Live Oak', boatClass: 'Rhodes 19', active: true },
-  { id: 'b-201', sailNumber: 'J24-201', name: 'Windward', boatClass: 'J/24', active: true },
-  { id: 'b-202', sailNumber: 'J24-202', name: 'J-Hawk', boatClass: 'J/24', active: true },
+  { id: 'b-101', sailNumber: '1988', name: 'Scholar', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-102', sailNumber: '1043', name: 'Susan B', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-103', sailNumber: '5984', name: 'Sinbad', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-104', sailNumber: '5981', name: 'Yankee', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-105', sailNumber: '5980', name: 'Harvest Moon', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-106', sailNumber: '3128', name: 'Tinker Bell', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-107', sailNumber: '1173', name: 'Uno Mas', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-108', sailNumber: '5982', name: 'Randy', boatClass: 'Rhodes 19', active: true },
+  { id: 'b-201', sailNumber: '2736', name: 'Gone With The Wind', boatClass: 'J/24', active: true },
+  { id: 'b-202', sailNumber: '5443', name: 'Bonnie Blue', boatClass: 'J/24', active: true },
 ];
 
 const INITIAL_MEMBERS = [
