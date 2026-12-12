@@ -486,6 +486,21 @@ export default function App() {
     notify('Created new race day. Add boats and assign skippers/crew below.');
   };
 
+  const handleDeleteRaceDay = (dayId) => {
+    if (isReadOnly) return;
+    setRaceDays((prev) => {
+      const remaining = prev.filter((d) => d.id !== dayId);
+      if (selectedDayId === dayId) {
+        const nextDay = remaining[0] || null;
+        setSelectedDayId(nextDay?.id || '');
+        setSelectedRaceId(nextDay?.races?.[0]?.id || '');
+      }
+      return remaining;
+    });
+    markDirty();
+    notify('Removed race day. Click "Save to GitHub" to publish.');
+  };
+
   const handleAddRaceToDay = (raceClass = 'Rhodes 19') => {
     if (isReadOnly || !selectedDay) return;
     const existingRaces = selectedDay.races || [];
@@ -1084,27 +1099,43 @@ export default function App() {
                   raceDays.map((day) => {
                     const active = selectedDay?.id === day.id;
                     return (
-                      <button
+                      <div
                         key={day.id}
-                        onClick={() => setSelectedDayId(day.id)}
-                        className={`w-full text-left p-3 rounded-lg border transition ${
+                        className={`w-full p-3 rounded-lg border transition flex items-start justify-between gap-2 ${
                           active
                             ? 'bg-sky-50 border-sky-400 text-sky-950'
                             : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-sm">{day.title}</span>
-                          {day.isRegatta && (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
-                              Regatta
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {day.date} • {day.venue} • {day.races?.length || 0} races
-                        </p>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDayId(day.id)}
+                          className="flex-1 text-left"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-sm">{day.title}</span>
+                            {day.isRegatta && (
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                                Regatta
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {day.date} • {day.venue} • {day.races?.length || 0} races
+                          </p>
+                        </button>
+
+                        {!isReadOnly && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRaceDay(day.id)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                            title="Delete race day"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
                     );
                   })
                 )}
