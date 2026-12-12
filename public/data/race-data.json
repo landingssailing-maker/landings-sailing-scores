@@ -1,6 +1,6 @@
 {
   "club": "Landings Sailing Club",
-  "updatedAt": "2026-12-12T18:34:48.201Z",
+  "updatedAt": "2026-12-12T18:46:35.295Z",
   "members": [
     {
       "id": "m-1",
@@ -261,106 +261,5 @@
       "active": true
     }
   ],
-  "raceDays": [
-    {
-      "id": "rd-1797098075868",
-      "date": "2026-12-12",
-      "title": "Club Rhodes 19 Race",
-      "venue": "Landings Harbor",
-      "isRegatta": false,
-      "rcMemberIds": [
-        "m-29",
-        "m-30",
-        "m-31"
-      ],
-      "races": [
-        {
-          "id": "r-1797098075868-1",
-          "name": "R1",
-          "raceClass": "Rhodes 19",
-          "entries": [
-            {
-              "boatId": "b-103",
-              "skipperId": "m-5",
-              "crewIds": [
-                "m-6",
-                "",
-                ""
-              ],
-              "finishPos": 3,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            },
-            {
-              "boatId": "b-102",
-              "skipperId": "m-3",
-              "crewIds": [
-                "m-4",
-                "",
-                ""
-              ],
-              "finishPos": 2,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            },
-            {
-              "boatId": "b-101",
-              "skipperId": "m-1",
-              "crewIds": [
-                "m-2",
-                "",
-                ""
-              ],
-              "finishPos": 1,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            }
-          ]
-        },
-        {
-          "id": "r-1797098157760",
-          "name": "R2",
-          "raceClass": "Rhodes 19",
-          "entries": [
-            {
-              "boatId": "b-103",
-              "skipperId": "m-6",
-              "crewIds": [
-                "m-5",
-                "",
-                ""
-              ],
-              "finishPos": 3,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            },
-            {
-              "boatId": "b-102",
-              "skipperId": "m-4",
-              "crewIds": [
-                "m-3",
-                "",
-                ""
-              ],
-              "finishPos": 1,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            },
-            {
-              "boatId": "b-101",
-              "skipperId": "m-2",
-              "crewIds": [
-                "m-1",
-                "",
-                ""
-              ],
-              "finishPos": 2,
-              "rrsCode": "FIN",
-              "fleetSizeOverride": null
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  "raceDays": []
 }
