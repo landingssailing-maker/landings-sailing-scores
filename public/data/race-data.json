@@ -1,8 +1,39 @@
 {
   "club": "Landings Sailing Club",
   "updatedAt": "2026-12-12T00:00:00.000Z",
-  "members": [
-    { "id": "m-1", "name": "Doug Powelson", "preferredClass": "Both", "active": true }
+"members": [
+    { "id": "m-1", "name": "David Bacon", "preferredClass": "Both", "active": true },
+    { "id": "m-2", "name": "David Bailey", "preferredClass": "Both", "active": true },
+    { "id": "m-3", "name": "Brian Burtnik", "preferredClass": "Both", "active": true },
+    { "id": "m-4", "name": "Hannah Burtnik", "preferredClass": "Both", "active": true },
+    { "id": "m-5", "name": "Jessica Carter", "preferredClass": "Both", "active": true },
+    { "id": "m-6", "name": "Jeff Chandor", "preferredClass": "Both", "active": true },
+    { "id": "m-7", "name": "Bruce Chong", "preferredClass": "Both", "active": true },
+    { "id": "m-8", "name": "Chris Cleary", "preferredClass": "Both", "active": true },
+    { "id": "m-9", "name": "Daintry Cleary", "preferredClass": "Both", "active": true },
+    { "id": "m-10", "name": "Bill Doggett", "preferredClass": "Both", "active": true },
+    { "id": "m-11", "name": "Jim Dwyer", "preferredClass": "Both", "active": true },
+    { "id": "m-12", "name": "Jennifer Dwyer", "preferredClass": "Both", "active": true },
+    { "id": "m-13", "name": "Paul Evans", "preferredClass": "Both", "active": true },
+    { "id": "m-14", "name": "Pat Howard", "preferredClass": "Both", "active": true },
+    { "id": "m-15", "name": "Kathi Huddleston", "preferredClass": "Both", "active": true },
+    { "id": "m-16", "name": "David Jefferiss", "preferredClass": "Both", "active": true },
+    { "id": "m-17", "name": "Dick Kowal", "preferredClass": "Both", "active": true },
+    { "id": "m-18", "name": "John Leamon", "preferredClass": "Both", "active": true },
+    { "id": "m-19", "name": "Scott Loehr", "preferredClass": "Both", "active": true },
+    { "id": "m-20", "name": "Cindy Loughran", "preferredClass": "Both", "active": true },
+    { "id": "m-21", "name": "Angela Margolit", "preferredClass": "Both", "active": true },
+    { "id": "m-22", "name": "James Nicol", "preferredClass": "Both", "active": true },
+    { "id": "m-23", "name": "George Orient", "preferredClass": "Both", "active": true },
+    { "id": "m-24", "name": "Rose Oughtred", "preferredClass": "Both", "active": true },
+    { "id": "m-25", "name": "Sandi Parshall", "preferredClass": "Both", "active": true },
+    { "id": "m-26", "name": "Stephanie Pendleton", "preferredClass": "Both", "active": true },
+    { "id": "m-27", "name": "Alan Perper", "preferredClass": "Both", "active": true },
+    { "id": "m-28", "name": "Mike Rouzee", "preferredClass": "Both", "active": true },
+    { "id": "m-29", "name": "Sophus Schanche", "preferredClass": "Both", "active": true },
+    { "id": "m-30", "name": "Janet Stout", "preferredClass": "Both", "active": true },
+    { "id": "m-31", "name": "Steve Terrio", "preferredClass": "Both", "active": true }
+  { "id": "m-31", "name": "Doug Powelson", "preferredClass": "Both", "active": true }
   ],
   "boats": [
     { "id": "b-101", "sailNumber": "5981", "name": "Yankee", "boatClass": "Rhodes 19", "active": true },
