@@ -13,7 +13,6 @@ import {
   RefreshCw,
   Award,
   CheckCircle2,
-  AlertCircle,
   Ship,
   Share2,
 } from 'lucide-react';
@@ -134,7 +133,6 @@ function computeEntryPoints(entry, totalStarredInRace) {
     const pos = Number(entry.finishPos);
     return Number.isFinite(pos) && pos > 0 ? pos : (effectiveFleet + 1) / 2;
   }
-  // Standard RRS low-point penalty for OCS, DSQ, DNF, DNS, RET, DNC: starters + 1
   return effectiveFleet + 1;
 }
 
@@ -224,14 +222,6 @@ export default function App() {
     [selectedDay, selectedRaceId]
   );
 
-  const memberMap = useMemo(() => {
-    const map = {};
-    members.forEach((m) => {
-      map[m.id] = m;
-    });
-    return map;
-  }, [members]);
-
   const boatMap = useMemo(() => {
     const map = {};
     boats.forEach((b) => {
@@ -240,7 +230,6 @@ export default function App() {
     return map;
   }, [boats]);
 
-  // Compute race points, boat rankings by class, and member combined & class-specific averages (including RC duty)
   const analytics = useMemo(() => {
     const boatStats = {};
     boats.forEach((b) => {
@@ -249,7 +238,6 @@ export default function App() {
         starts: 0,
         totalPoints: 0,
         avgPoints: null,
-        finishes: [],
       };
     });
 
@@ -267,6 +255,8 @@ export default function App() {
         j24Points: 0,
         j24Starts: 0,
         avgPoints: null,
+        rhodesAvg: null,
+        j24Avg: null,
       };
     });
 
@@ -285,13 +275,6 @@ export default function App() {
           if (boatStats[entry.boatId]) {
             boatStats[entry.boatId].starts += 1;
             boatStats[entry.boatId].totalPoints += pts;
-            boatStats[entry.boatId].finishes.push({
-              dayTitle: day.title,
-              raceName: race.name,
-              pts,
-              code: entry.rrsCode || 'FIN',
-              pos: entry.finishPos,
-            });
           }
 
           const allSailors = [
@@ -322,7 +305,6 @@ export default function App() {
         }
       });
 
-      // Credit Race Committee volunteers with fleet average for each race on that day
       if (Array.isArray(day.rcMemberIds) && day.rcMemberIds.length > 0 && dayRaceAverages.length > 0) {
         day.rcMemberIds.forEach((mId) => {
           if (!memberStats[mId]) return;
@@ -569,4 +551,689 @@ export default function App() {
         const parsed = JSON.parse(String(ev.target?.result || '{}'));
         if (Array.isArray(parsed.members)) setMembers(parsed.members);
         if (Array.isArray(parsed.boats)) setBoats(parsed.boats);
-        if (Array.isArray(parsed.raceDays)) set
+        if (Array.isArray(parsed.raceDays)) setRaceDays(parsed.raceDays);
+        setDataSourceLabel(file.name);
+        notify(`Loaded ${file.name}`);
+      } catch {
+        notify('Invalid JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const copyViewOnlyLink = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('mode', 'view');
+    navigator.clipboard?.writeText(url.toString());
+    notify('Copied read-only link (?mode=view) to clipboard.');
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="bg-slate-900 text-white border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-sky-600 rounded-lg">
+              <Anchor className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight">
+                Landings Sailing Club — Race Scoring
+              </h1>
+              <p className="text-xs text-slate-300">
+                Rhodes 19 One Design &amp; J/24 Spinnaker • Source: {dataSourceLabel}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={copyViewOnlyLink}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              Copy View-Only URL
+            </button>
+
+            <button
+              onClick={handleDownloadJson}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download race-data.json
+            </button>
+
+            {!isReadOnly && (
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                Load JSON
+                <input type="file" accept="application/json" onChange={handleUploadJson} className="hidden" />
+              </label>
+            )}
+
+            <button
+              onClick={() => setIsReadOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                isReadOnly
+                  ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                  : 'bg-sky-600 text-white hover:bg-sky-500'
+              }`}
+            >
+              {isReadOnly ? <Eye className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
+              {isReadOnly ? 'View-Only (Switch to Edit)' : 'Admin Edit Mode'}
+            </button>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 flex gap-2 border-t border-slate-800">
+          {[
+            { id: 'scoring', label: 'Race Days & Scoring', icon: Calendar },
+            { id: 'standings', label: 'Member & Boat Standings', icon: Trophy },
+            { id: 'roster', label: 'Members & Fleet (50 / 10)', icon: Users },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition ${
+                  active
+                    ? 'border-sky-400 text-white'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      {statusMessage && (
+        <div className="max-w-7xl mx-auto px-4 pt-4">
+          <div className="bg-sky-50 border border-sky-200 text-sky-900 px-4 py-2.5 rounded-lg text-sm flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
+            <span>{statusMessage}</span>
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-7xl mx-auto px-4 py-6">
+        {activeTab === 'scoring' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 space-y-6">
+              {!isReadOnly && (
+                <form
+                  onSubmit={handleCreateRaceDay}
+                  className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3"
+                >
+                  <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-sky-600" />
+                    New Race Day / Regatta
+                  </h2>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Title</label>
+                    <input
+                      type="text"
+                      required
+                      value={newDayTitle}
+                      onChange={(e) => setNewDayTitle(e.target.value)}
+                      placeholder="e.g., Saturday Club Race"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Date</label>
+                      <input
+                        type="date"
+                        value={newDayDate}
+                        onChange={(e) => setNewDayDate(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Location</label>
+                      <input
+                        type="text"
+                        value={newDayVenue}
+                        onChange={(e) => setNewDayVenue(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-slate-700 pt-1">
+                    <input
+                      type="checkbox"
+                      checked={newDayRegatta}
+                      onChange={(e) => setNewDayRegatta(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    Local Regatta (J/24 PHRF Spinnaker + Rhodes OD)
+                  </label>
+                  <button
+                    type="submit"
+                    className="w-full bg-sky-600 hover:bg-sky-500 text-white font-medium py-2 rounded-lg text-sm"
+                  >
+                    Create Race Day
+                  </button>
+                </form>
+              )}
+
+              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
+                <h2 className="font-semibold text-slate-900 mb-2">Race Days</h2>
+                {raceDays.map((day) => {
+                  const active = selectedDay?.id === day.id;
+                  return (
+                    <button
+                      key={day.id}
+                      onClick={() => setSelectedDayId(day.id)}
+                      className={`w-full text-left p-3 rounded-lg border transition ${
+                        active
+                          ? 'bg-sky-50 border-sky-400 text-sky-950'
+                          : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-sm">{day.title}</span>
+                        {day.isRegatta && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                            Regatta
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {day.date} • {day.venue} • {day.races?.length || 0} races
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-6">
+              {selectedDay ? (
+                <>
+                  <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">{selectedDay.title}</h2>
+                        <p className="text-sm text-slate-500">
+                          {selectedDay.date} • {selectedDay.venue}
+                        </p>
+                      </div>
+
+                      {!isReadOnly && (
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            onClick={() => handleAddRaceToDay('Rhodes 19')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Add Rhodes 19 Race
+                          </button>
+                          <button
+                            onClick={() => handleAddRaceToDay('J/24')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Add J/24 Race
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {(selectedDay.races || []).map((race) => {
+                        const isSel = selectedRace?.id === race.id;
+                        return (
+                          <button
+                            key={race.id}
+                            onClick={() => setSelectedRaceId(race.id)}
+                            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border ${
+                              isSel
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {race.name}{' '}
+                            <span className="text-xs opacity-75">({race.raceClass})</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {!isReadOnly && selectedRace && (
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                        <select
+                          value={boatToAdd}
+                          onChange={(e) => setBoatToAdd(e.target.value)}
+                          className="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          <option value="">Select a club boat to add to {selectedRace.name}...</option>
+                          {boats.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {b.sailNumber} — {b.name} ({b.boatClass})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={handleAddBoatToRace}
+                          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium"
+                        >
+                          + Add Boat to Race
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedRace ? (
+                    <div className="space-y-4">
+                      {selectedRace.entries.length === 0 ? (
+                        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+                          No boats added to {selectedRace.name} yet. Choose a boat above to enter Skipper, Crew, and finish results.
+                        </div>
+                      ) : (
+                        selectedRace.entries.map((entry) => {
+                          const boat = boatMap[entry.boatId];
+                          const computedPts = computeEntryPoints(entry, selectedRace.entries.length);
+                          const crewList = entry.crewIds || ['', '', ''];
+
+                          return (
+                            <div
+                              key={entry.boatId}
+                              className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-bold text-base text-slate-900">
+                                      {boat?.sailNumber} — {boat?.name}
+                                    </span>
+                                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                                      {boat?.boatClass}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-slate-500 mt-0.5">
+                                    Calculated Race Points:{' '}
+                                    <strong className="text-slate-900">{computedPts}</strong>
+                                  </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-3">
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-slate-500">
+                                      Finish Place
+                                    </label>
+                                    <input
+                                      type="number"
+                                      min="1"
+                                      disabled={isReadOnly}
+                                      value={entry.finishPos ?? ''}
+                                      onChange={(e) =>
+                                        updateEntryField(entry.boatId, (en) => ({
+                                          ...en,
+                                          finishPos: e.target.value ? Number(e.target.value) : '',
+                                        }))
+                                      }
+                                      className="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[11px] font-medium text-slate-500">
+                                      RRS Code
+                                    </label>
+                                    <select
+                                      disabled={isReadOnly}
+                                      value={entry.rrsCode || 'FIN'}
+                                      onChange={(e) =>
+                                        updateEntryField(entry.boatId, (en) => ({
+                                          ...en,
+                                          rrsCode: e.target.value,
+                                        }))
+                                      }
+                                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white"
+                                    >
+                                      {RRS_CODES.map((code) => (
+                                        <option key={code} value={code}>
+                                          {code}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+
+                                  {selectedRace.raceClass === 'J/24' && (
+                                    <div>
+                                      <label className="block text-[11px] font-medium text-slate-500">
+                                        Class Fleet Size
+                                      </label>
+                                      <input
+                                        type="number"
+                                        min="2"
+                                        disabled={isReadOnly}
+                                        value={entry.fleetSizeOverride ?? 7}
+                                        onChange={(e) =>
+                                          updateEntryField(entry.boatId, (en) => ({
+                                            ...en,
+                                            fleetSizeOverride: e.target.value
+                                              ? Number(e.target.value)
+                                              : null,
+                                          }))
+                                        }
+                                        className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {!isReadOnly && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSwapHelmWithFirstCrew(entry)}
+                                        className="mt-4 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
+                                      >
+                                        <RefreshCw className="w-3.5 h-3.5" />
+                                        Swap Skipper / Crew 1
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveBoatFromRace(entry.boatId)}
+                                        className="mt-4 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                                        title="Remove boat from race"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="bg-sky-50/60 border border-sky-200/80 rounded-lg p-3">
+                                  <label className="block text-xs font-bold text-sky-900 uppercase tracking-wide mb-1.5">
+                                    Skipper (Helm)
+                                  </label>
+                                  <select
+                                    disabled={isReadOnly}
+                                    value={entry.skipperId || ''}
+                                    onChange={(e) =>
+                                      updateEntryField(entry.boatId, (en) => ({
+                                        ...en,
+                                        skipperId: e.target.value,
+                                      }))
+                                    }
+                                    className="w-full min-w-[220px] rounded-lg border border-sky-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900"
+                                  >
+                                    <option value="">-- Select Skipper --</option>
+                                    {members.map((m) => (
+                                      <option key={m.id} value={m.id}>
+                                        {m.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                {[0, 1, 2].map((idx) => (
+                                  <div
+                                    key={idx}
+                                    className="bg-slate-50 border border-slate-200 rounded-lg p-3"
+                                  >
+                                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
+                                      Crew {idx + 1}
+                                    </label>
+                                    <select
+                                      disabled={isReadOnly}
+                                      value={crewList[idx] || ''}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        updateEntryField(entry.boatId, (en) => {
+                                          const nextCrew = [...(en.crewIds || ['', '', ''])];
+                                          nextCrew[idx] = val;
+                                          return { ...en, crewIds: nextCrew };
+                                        });
+                                      }}
+                                      className="w-full min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                                    >
+                                      <option value="">-- None --</option>
+                                      {members.map((m) => (
+                                        <option key={m.id} value={m.id}>
+                                          {m.name}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  ) : null}
+
+                  <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                    <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                      <Award className="w-4 h-4 text-emerald-600" />
+                      Race Committee (RC) Volunteers — Fleet Average Credit
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Volunteers selected here receive each race&apos;s fleet average points for this day.
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {members.map((m) => {
+                        const checked = (selectedDay.rcMemberIds || []).includes(m.id);
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            disabled={isReadOnly}
+                            onClick={() => toggleRcVolunteer(m.id)}
+                            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                              checked
+                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                            }`}
+                          >
+                            {m.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'standings' && (
+          <div className="space-y-8">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-1">
+                Combined Member Standings (Low-Point Average)
+              </h2>
+              <p className="text-xs text-slate-500 mb-4">
+                Lower average points indicate stronger finishes; includes Skipper, Crew, and Race Committee fleet-average credits.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                      <th className="py-2.5 pr-4">Rank</th>
+                      <th className="py-2.5 pr-4">Member</th>
+                      <th className="py-2.5 pr-4">Combined Avg</th>
+                      <th className="py-2.5 pr-4">Rhodes 19 Avg</th>
+                      <th className="py-2.5 pr-4">J/24 Avg</th>
+                      <th className="py-2.5 pr-4">Starts (Skip / Crew)</th>
+                      <th className="py-2.5">RC Days</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analytics.memberList.map((row, idx) => (
+                      <tr key={row.member.id} className="border-b border-slate-100">
+                        <td className="py-2.5 pr-4 font-semibold">{idx + 1}</td>
+                        <td className="py-2.5 pr-4 font-medium text-slate-900">{row.member.name}</td>
+                        <td className="py-2.5 pr-4 font-bold text-sky-700">
+                          {row.avgPoints !== null ? row.avgPoints.toFixed(2) : '—'}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          {row.rhodesAvg !== null ? row.rhodesAvg.toFixed(2) : '—'}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          {row.j24Avg !== null ? row.j24Avg.toFixed(2) : '—'}
+                        </td>
+                        <td className="py-2.5 pr-4 text-slate-600">
+                          {row.racesSailed} ({row.skipperRaces} / {row.crewRaces})
+                        </td>
+                        <td className="py-2.5 text-emerald-700 font-medium">{row.rcDays}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-4">Boat Rankings by Class</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {['Rhodes 19', 'J/24'].map((cls) => {
+                  const classBoats = analytics.boatList.filter((b) => b.boat.boatClass === cls);
+                  return (
+                    <div key={cls} className="border border-slate-200 rounded-xl p-4">
+                      <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <Ship className="w-4 h-4 text-sky-600" />
+                        {cls} Class
+                      </h3>
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-xs text-slate-500">
+                            <th className="pb-2">#</th>
+                            <th className="pb-2">Boat</th>
+                            <th className="pb-2">Starts</th>
+                            <th className="pb-2">Avg Pts</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {classBoats.map((item, i) => (
+                            <tr key={item.boat.id} className="border-b border-slate-100">
+                              <td className="py-2 font-semibold">{i + 1}</td>
+                              <td className="py-2">
+                                <span className="font-semibold">{item.boat.sailNumber}</span>{' '}
+                                <span className="text-slate-600">{item.boat.name}</span>
+                              </td>
+                              <td className="py-2">{item.starts}</td>
+                              <td className="py-2 font-bold text-sky-700">
+                                {item.avgPoints !== null ? item.avgPoints.toFixed(2) : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'roster' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h2 className="font-bold text-slate-900">Club Members ({members.length} / 50)</h2>
+              {!isReadOnly && (
+                <form onSubmit={handleAddMember} className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Member full name"
+                    value={newMemberName}
+                    onChange={(e) => setNewMemberName(e.target.value)}
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <select
+                    value={newMemberClass}
+                    onChange={(e) => setNewMemberClass(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white"
+                  >
+                    <option value="Both">Both</option>
+                    <option value="Rhodes 19">Rhodes 19</option>
+                    <option value="J/24">J/24</option>
+                  </select>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium"
+                  >
+                    Add
+                  </button>
+                </form>
+              )}
+              <ul className="divide-y divide-slate-100 text-sm">
+                {members.map((m) => (
+                  <li key={m.id} className="py-2 flex items-center justify-between">
+                    <span className="font-medium text-slate-800">{m.name}</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                      {m.preferredClass}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h2 className="font-bold text-slate-900">Club Boats ({boats.length} / 10)</h2>
+              {!isReadOnly && (
+                <form onSubmit={handleAddBoat} className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    placeholder="Sail # (e.g. R19-109)"
+                    value={newSailNum}
+                    onChange={(e) => setNewSailNum(e.target.value)}
+                    className="w-36 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Boat name"
+                    value={newBoatName}
+                    onChange={(e) => setNewBoatName(e.target.value)}
+                    className="flex-1 min-w-[140px] rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <select
+                    value={newBoatClass}
+                    onChange={(e) => setNewBoatClass(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white"
+                  >
+                    <option value="Rhodes 19">Rhodes 19</option>
+                    <option value="J/24">J/24</option>
+                  </select>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium"
+                  >
+                    Add
+                  </button>
+                </form>
+              )}
+              <ul className="divide-y divide-slate-100 text-sm">
+                {boats.map((b) => (
+                  <li key={b.id} className="py-2 flex items-center justify-between">
+                    <div>
+                      <span className="font-semibold text-slate-900">{b.sailNumber}</span>{' '}
+                      <span className="text-slate-600">— {b.name}</span>
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                      {b.boatClass}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
