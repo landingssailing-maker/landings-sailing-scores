@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Ship,
   Share2,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 const RRS_CODES = ['FIN', 'OCS', 'DSQ', 'DNF', 'DNS', 'RET', 'DNC', 'ZFP', 'RDG'];
@@ -33,87 +34,40 @@ const INITIAL_BOATS = [
 ];
 
 const INITIAL_MEMBERS = [
-  { id: 'm-1', name: 'Doug Powelson', preferredClass: 'Both', active: true },
-  { id: 'm-2', name: 'Lynn Powelson', preferredClass: 'Both', active: true },
-  { id: 'm-3', name: 'Sarah Jenkins', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-4', name: 'David Miller', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-5', name: 'Claire Bennett', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-6', name: 'Robert Hayes', preferredClass: 'J/24', active: true },
-  { id: 'm-7', name: 'Patricia Alvarez', preferredClass: 'J/24', active: true },
-  { id: 'm-8', name: 'Thomas Brooks', preferredClass: 'Both', active: true },
-  { id: 'm-9', name: 'Karen Coleman', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-10', name: 'James Foster', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-11', name: 'Nancy Gallagher', preferredClass: 'Both', active: true },
-  { id: 'm-12', name: 'William Hughes', preferredClass: 'J/24', active: true },
-  { id: 'm-13', name: 'Elizabeth Kelly', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-14', name: 'Michael Long', preferredClass: 'Rhodes 19', active: true },
-  { id: 'm-15', name: 'Susan Morales', preferredClass: 'Both', active: true },
-  { id: 'm-16', name: 'Charles Nelson', preferredClass: 'Rhodes 19', active: true },
+  { id: 'm-1', name: 'David Bacon', preferredClass: 'Both', active: true },
+  { id: 'm-2', name: 'David Bailey', preferredClass: 'Both', active: true },
+  { id: 'm-3', name: 'Brian Burtnik', preferredClass: 'Both', active: true },
+  { id: 'm-4', name: 'Hannah Burtnik', preferredClass: 'Both', active: true },
+  { id: 'm-5', name: 'Jessica Carter', preferredClass: 'Both', active: true },
+  { id: 'm-6', name: 'Jeff Chandor', preferredClass: 'Both', active: true },
+  { id: 'm-7', name: 'Bruce Chong', preferredClass: 'Both', active: true },
+  { id: 'm-8', name: 'Chris Cleary', preferredClass: 'Both', active: true },
+  { id: 'm-9', name: 'Daintry Cleary', preferredClass: 'Both', active: true },
+  { id: 'm-10', name: 'Bill Doggett', preferredClass: 'Both', active: true },
+  { id: 'm-11', name: 'Jim Dwyer', preferredClass: 'Both', active: true },
+  { id: 'm-12', name: 'Jennifer Dwyer', preferredClass: 'Both', active: true },
+  { id: 'm-13', name: 'Paul Evans', preferredClass: 'Both', active: true },
+  { id: 'm-14', name: 'Pat Howard', preferredClass: 'Both', active: true },
+  { id: 'm-15', name: 'Kathi Huddleston', preferredClass: 'Both', active: true },
+  { id: 'm-16', name: 'David Jefferiss', preferredClass: 'Both', active: true },
+  { id: 'm-17', name: 'Dick Kowal', preferredClass: 'Both', active: true },
+  { id: 'm-18', name: 'John Leamon', preferredClass: 'Both', active: true },
+  { id: 'm-19', name: 'Scott Loehr', preferredClass: 'Both', active: true },
+  { id: 'm-20', name: 'Cindy Loughran', preferredClass: 'Both', active: true },
+  { id: 'm-21', name: 'Angela Margolit', preferredClass: 'Both', active: true },
+  { id: 'm-22', name: 'James Nicol', preferredClass: 'Both', active: true },
+  { id: 'm-23', name: 'George Orient', preferredClass: 'Both', active: true },
+  { id: 'm-24', name: 'Rose Oughtred', preferredClass: 'Both', active: true },
+  { id: 'm-25', name: 'Sandi Parshall', preferredClass: 'Both', active: true },
+  { id: 'm-26', name: 'Stephanie Pendleton', preferredClass: 'Both', active: true },
+  { id: 'm-27', name: 'Alan Perper', preferredClass: 'Both', active: true },
+  { id: 'm-28', name: 'Mike Rouzee', preferredClass: 'Both', active: true },
+  { id: 'm-29', name: 'Sophus Schanche', preferredClass: 'Both', active: true },
+  { id: 'm-30', name: 'Janet Stout', preferredClass: 'Both', active: true },
+  { id: 'm-31', name: 'Steve Terrio', preferredClass: 'Both', active: true },
 ];
 
-const INITIAL_RACE_DAYS = [
-  {
-    id: 'rd-1',
-    date: '2026-10-17',
-    title: 'Fall Weekend Club Series #1',
-    venue: 'Landings Harbor / Skidaway River',
-    isRegatta: false,
-    rcMemberIds: ['m-10', 'm-13'],
-    races: [
-      {
-        id: 'r-101',
-        name: 'R1',
-        raceClass: 'Rhodes 19',
-        entries: [
-          { boatId: 'b-101', skipperId: 'm-1', crewIds: ['m-2', 'm-3'], finishPos: 1, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-102', skipperId: 'm-4', crewIds: ['m-5', 'm-9'], finishPos: 2, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-103', skipperId: 'm-8', crewIds: ['m-11', 'm-14'], finishPos: 3, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-104', skipperId: 'm-15', crewIds: ['m-16', ''], finishPos: 4, rrsCode: 'FIN', fleetSizeOverride: null },
-        ],
-      },
-      {
-        id: 'r-102',
-        name: 'R2',
-        raceClass: 'Rhodes 19',
-        entries: [
-          { boatId: 'b-101', skipperId: 'm-2', crewIds: ['m-1', 'm-3'], finishPos: 2, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-102', skipperId: 'm-5', crewIds: ['m-4', 'm-9'], finishPos: 1, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-103', skipperId: 'm-11', crewIds: ['m-8', 'm-14'], finishPos: 4, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-104', skipperId: 'm-16', crewIds: ['m-15', ''], finishPos: 3, rrsCode: 'FIN', fleetSizeOverride: null },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'rd-2',
-    date: '2026-11-07',
-    title: 'Wassaw & McIntosh Cup Regatta',
-    venue: 'Wassaw Sound / Local Regatta',
-    isRegatta: true,
-    rcMemberIds: ['m-14'],
-    races: [
-      {
-        id: 'r-201',
-        name: 'R1 - J/24 Spinnaker',
-        raceClass: 'J/24',
-        entries: [
-          { boatId: 'b-201', skipperId: 'm-6', crewIds: ['m-7', 'm-12', 'm-8'], finishPos: 2, rrsCode: 'FIN', fleetSizeOverride: 7 },
-          { boatId: 'b-202', skipperId: 'm-12', crewIds: ['m-1', 'm-15', ''], finishPos: 5, rrsCode: 'FIN', fleetSizeOverride: 7 },
-        ],
-      },
-      {
-        id: 'r-202',
-        name: 'R1 - Rhodes 19 OD',
-        raceClass: 'Rhodes 19',
-        entries: [
-          { boatId: 'b-101', skipperId: 'm-1', crewIds: ['m-2', 'm-4'], finishPos: 1, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-105', skipperId: 'm-3', crewIds: ['m-5', 'm-9'], finishPos: 3, rrsCode: 'FIN', fleetSizeOverride: null },
-          { boatId: 'b-106', skipperId: 'm-10', crewIds: ['m-11', 'm-16'], finishPos: 2, rrsCode: 'OCS', fleetSizeOverride: null },
-        ],
-      },
-    ],
-  },
-];
+const INITIAL_RACE_DAYS = [];
 
 function computeEntryPoints(entry, totalStarredInRace) {
   const effectiveFleet =
@@ -136,21 +90,28 @@ function computeEntryPoints(entry, totalStarredInRace) {
   return effectiveFleet + 1;
 }
 
+function normalizePreferredClass(raw) {
+  const val = String(raw || '').trim().toLowerCase();
+  if (val.includes('j/24') || val.includes('j24')) return 'J/24';
+  if (val.includes('rhodes') || val.includes('r19')) return 'Rhodes 19';
+  return 'Both';
+}
+
 export default function App() {
   const urlParams = new URLSearchParams(window.location.search);
   const initialReadOnly = urlParams.get('mode') === 'view';
 
   const [isReadOnly, setIsReadOnly] = useState(initialReadOnly);
   const [activeTab, setActiveTab] = useState('scoring');
-  const [dataSourceLabel, setDataSourceLabel] = useState('Sample Data');
+  const [dataSourceLabel, setDataSourceLabel] = useState('Club Roster (31 Members)');
   const [statusMessage, setStatusMessage] = useState('');
 
   const [members, setMembers] = useState(INITIAL_MEMBERS);
   const [boats, setBoats] = useState(INITIAL_BOATS);
   const [raceDays, setRaceDays] = useState(INITIAL_RACE_DAYS);
 
-  const [selectedDayId, setSelectedDayId] = useState(INITIAL_RACE_DAYS[0].id);
-  const [selectedRaceId, setSelectedRaceId] = useState(INITIAL_RACE_DAYS[0].races[0].id);
+  const [selectedDayId, setSelectedDayId] = useState('');
+  const [selectedRaceId, setSelectedRaceId] = useState('');
   const [boatToAdd, setBoatToAdd] = useState('');
 
   const [newDayTitle, setNewDayTitle] = useState('');
@@ -160,6 +121,8 @@ export default function App() {
 
   const [newMemberName, setNewMemberName] = useState('');
   const [newMemberClass, setNewMemberClass] = useState('Both');
+  const [bulkMembersText, setBulkMembersText] = useState('');
+  const [bulkDefaultClass, setBulkDefaultClass] = useState('Both');
 
   const [newSailNum, setNewSailNum] = useState('');
   const [newBoatName, setNewBoatName] = useState('');
@@ -167,36 +130,33 @@ export default function App() {
 
   const notify = (msg) => {
     setStatusMessage(msg);
-    setTimeout(() => setStatusMessage(''), 3500);
+    setTimeout(() => setStatusMessage(''), 4000);
   };
 
   useEffect(() => {
     let active = true;
-    fetch('./data/race-data.json', { cache: 'no-store' })
+    const baseUrl = import.meta.env.BASE_URL || './';
+    const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const jsonUrl = `${normalizedBase}data/race-data.json?t=${Date.now()}`;
+
+    fetch(jsonUrl, { cache: 'no-store' })
       .then((res) => {
         if (!res.ok) throw new Error('No static JSON file');
         return res.json();
       })
       .then((json) => {
         if (!active || !json) return;
-        const hasRealData =
-          (Array.isArray(json.members) && json.members.length > 0) ||
-          (Array.isArray(json.raceDays) && json.raceDays.length > 0);
-        if (hasRealData) {
-          if (Array.isArray(json.members) && json.members.length > 0) setMembers(json.members);
-          if (Array.isArray(json.boats) && json.boats.length > 0) setBoats(json.boats);
-          if (Array.isArray(json.raceDays) && json.raceDays.length > 0) {
-            setRaceDays(json.raceDays);
-            setSelectedDayId(json.raceDays[0].id);
-            if (json.raceDays[0].races?.[0]?.id) {
-              setSelectedRaceId(json.raceDays[0].races[0].id);
-            }
-          }
-          setDataSourceLabel('./data/race-data.json');
+        if (Array.isArray(json.members)) setMembers(json.members);
+        if (Array.isArray(json.boats)) setBoats(json.boats);
+        if (Array.isArray(json.raceDays)) {
+          setRaceDays(json.raceDays);
+          setSelectedDayId(json.raceDays[0]?.id || '');
+          setSelectedRaceId(json.raceDays[0]?.races?.[0]?.id || '');
         }
+        setDataSourceLabel('public/data/race-data.json');
       })
       .catch(() => {
-        setDataSourceLabel('Built-in Club Sample');
+        setDataSourceLabel('Built-in Club Roster (31 Members)');
       });
     return () => {
       active = false;
@@ -506,6 +466,66 @@ export default function App() {
     notify('Added club member.');
   };
 
+  const handleBulkImportMembers = (e) => {
+    e.preventDefault();
+    if (isReadOnly || !bulkMembersText.trim()) return;
+
+    const existingNames = new Set(members.map((m) => m.name.trim().toLowerCase()));
+    const lines = bulkMembersText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const added = [];
+    let skipped = 0;
+
+    lines.forEach((line, index) => {
+      const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+      const rawName = (parts[0] || '').replace(/^["']|["']$/g, '').trim();
+      if (!rawName || rawName.toLowerCase() === 'name' || rawName.toLowerCase() === 'member name') {
+        return;
+      }
+      if (existingNames.has(rawName.toLowerCase())) {
+        skipped += 1;
+        return;
+      }
+      existingNames.add(rawName.toLowerCase());
+      const preferredClass = parts[1] ? normalizePreferredClass(parts[1]) : bulkDefaultClass;
+      added.push({
+        id: `m-${Date.now()}-${index}`,
+        name: rawName,
+        preferredClass,
+        active: true,
+      });
+    });
+
+    if (added.length > 0) {
+      setMembers((prev) => [...prev, ...added]);
+    }
+    setBulkMembersText('');
+    notify(
+      `Imported ${added.length} member${added.length === 1 ? '' : 's'}${
+        skipped > 0 ? ` (${skipped} duplicate${skipped === 1 ? '' : 's'} skipped)` : ''
+      }. Click "Download race-data.json" to save.`
+    );
+  };
+
+  const handleCsvFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setBulkMembersText(String(ev.target?.result || ''));
+      notify(`Loaded ${file.name} into the import box—review and click Import Members.`);
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDeleteMember = (memberId) => {
+    if (isReadOnly) return;
+    setMembers((prev) => prev.filter((m) => m.id !== memberId));
+  };
+
   const handleAddBoat = (e) => {
     e.preventDefault();
     if (isReadOnly || !newSailNum.trim()) return;
@@ -522,6 +542,11 @@ export default function App() {
     setNewSailNum('');
     setNewBoatName('');
     notify('Added boat to fleet.');
+  };
+
+  const handleDeleteBoat = (boatId) => {
+    if (isReadOnly) return;
+    setBoats((prev) => prev.filter((b) => b.id !== boatId));
   };
 
   const handleDownloadJson = () => {
@@ -724,32 +749,38 @@ export default function App() {
 
               <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
                 <h2 className="font-semibold text-slate-900 mb-2">Race Days</h2>
-                {raceDays.map((day) => {
-                  const active = selectedDay?.id === day.id;
-                  return (
-                    <button
-                      key={day.id}
-                      onClick={() => setSelectedDayId(day.id)}
-                      className={`w-full text-left p-3 rounded-lg border transition ${
-                        active
-                          ? 'bg-sky-50 border-sky-400 text-sky-950'
-                          : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-sm">{day.title}</span>
-                        {day.isRegatta && (
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
-                            Regatta
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {day.date} • {day.venue} • {day.races?.length || 0} races
-                      </p>
-                    </button>
-                  );
-                })}
+                {raceDays.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-2">
+                    No race days recorded yet. Use the form above to create your first race day.
+                  </p>
+                ) : (
+                  raceDays.map((day) => {
+                    const active = selectedDay?.id === day.id;
+                    return (
+                      <button
+                        key={day.id}
+                        onClick={() => setSelectedDayId(day.id)}
+                        className={`w-full text-left p-3 rounded-lg border transition ${
+                          active
+                            ? 'bg-sky-50 border-sky-400 text-sky-950'
+                            : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-sm">{day.title}</span>
+                          {day.isRegatta && (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                              Regatta
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {day.date} • {day.venue} • {day.races?.length || 0} races
+                        </p>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
 
@@ -1045,7 +1076,11 @@ export default function App() {
                     </div>
                   </div>
                 </>
-              ) : null}
+              ) : (
+                <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
+                  Create a new Race Day on the left to start scoring with your 31 club members.
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1143,41 +1178,111 @@ export default function App() {
 
         {activeTab === 'roster' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <h2 className="font-bold text-slate-900">Club Members ({members.length} / 50)</h2>
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-slate-900">Club Members ({members.length} / 50)</h2>
+              </div>
+
               {!isReadOnly && (
-                <form onSubmit={handleAddMember} className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Member full name"
-                    value={newMemberName}
-                    onChange={(e) => setNewMemberName(e.target.value)}
-                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                  <select
-                    value={newMemberClass}
-                    onChange={(e) => setNewMemberClass(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white"
+                <>
+                  <form onSubmit={handleAddMember} className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Add single member full name"
+                      value={newMemberName}
+                      onChange={(e) => setNewMemberName(e.target.value)}
+                      className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    />
+                    <select
+                      value={newMemberClass}
+                      onChange={(e) => setNewMemberClass(e.target.value)}
+                      className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white"
+                    >
+                      <option value="Both">Both</option>
+                      <option value="Rhodes 19">Rhodes 19</option>
+                      <option value="J/24">J/24</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium"
+                    >
+                      Add
+                    </button>
+                  </form>
+
+                  <form
+                    onSubmit={handleBulkImportMembers}
+                    className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5"
                   >
-                    <option value="Both">Both</option>
-                    <option value="Rhodes 19">Rhodes 19</option>
-                    <option value="J/24">J/24</option>
-                  </select>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium"
-                  >
-                    Add
-                  </button>
-                </form>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <FileSpreadsheet className="w-4 h-4 text-sky-600" />
+                        Bulk Import Members (Paste List or CSV)
+                      </span>
+                      <label className="text-xs font-medium text-sky-700 hover:text-sky-800 cursor-pointer underline">
+                        Choose .csv / .txt file
+                        <input
+                          type="file"
+                          accept=".csv,.txt,text/csv,text/plain"
+                          onChange={handleCsvFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Paste one name per line from Excel/Sheets, or include class after a comma (e.g.,{' '}
+                      <code>Jane Doe, Rhodes 19</code>). Duplicates are skipped automatically.
+                    </p>
+                    <textarea
+                      rows={4}
+                      value={bulkMembersText}
+                      onChange={(e) => setBulkMembersText(e.target.value)}
+                      placeholder={'Jane Doe\nJohn Smith, Rhodes 19\nRobert Hayes, J/24'}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
+                        <span>Default class:</span>
+                        <select
+                          value={bulkDefaultClass}
+                          onChange={(e) => setBulkDefaultClass(e.target.value)}
+                          className="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white"
+                        >
+                          <option value="Both">Both</option>
+                          <option value="Rhodes 19">Rhodes 19</option>
+                          <option value="J/24">J/24</option>
+                        </select>
+                      </div>
+                      <button
+                        type="submit"
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                      >
+                        Import Members
+                      </button>
+                    </div>
+                  </form>
+                </>
               )}
-              <ul className="divide-y divide-slate-100 text-sm">
+
+              <ul className="divide-y divide-slate-100 text-sm max-h-[460px] overflow-y-auto">
                 {members.map((m) => (
-                  <li key={m.id} className="py-2 flex items-center justify-between">
+                  <li key={m.id} className="py-2 flex items-center justify-between gap-2">
                     <span className="font-medium text-slate-800">{m.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                      {m.preferredClass}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                        {m.preferredClass}
+                      </span>
+                      {!isReadOnly && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMember(m.id)}
+                          className="text-slate-400 hover:text-rose-600 p-1"
+                          title="Remove member"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -1219,14 +1324,26 @@ export default function App() {
               )}
               <ul className="divide-y divide-slate-100 text-sm">
                 {boats.map((b) => (
-                  <li key={b.id} className="py-2 flex items-center justify-between">
+                  <li key={b.id} className="py-2 flex items-center justify-between gap-2">
                     <div>
                       <span className="font-semibold text-slate-900">{b.sailNumber}</span>{' '}
                       <span className="text-slate-600">— {b.name}</span>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                      {b.boatClass}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                        {b.boatClass}
+                      </span>
+                      {!isReadOnly && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBoat(b.id)}
+                          className="text-slate-400 hover:text-rose-600 p-1"
+                          title="Remove boat"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
