@@ -1,7 +1,7 @@
 {
   "club": "Landings Sailing Club",
-  "updatedAt": "2026-12-12T00:00:00.000Z",
-"members": [
+  "updatedAt": "2026-12-12T17:45:00.000Z",
+  "members": [
     { "id": "m-1", "name": "David Bacon", "preferredClass": "Both", "active": true },
     { "id": "m-2", "name": "David Bailey", "preferredClass": "Both", "active": true },
     { "id": "m-3", "name": "Brian Burtnik", "preferredClass": "Both", "active": true },
@@ -33,17 +33,16 @@
     { "id": "m-29", "name": "Sophus Schanche", "preferredClass": "Both", "active": true },
     { "id": "m-30", "name": "Janet Stout", "preferredClass": "Both", "active": true },
     { "id": "m-31", "name": "Steve Terrio", "preferredClass": "Both", "active": true }
-  { "id": "m-31", "name": "Doug Powelson", "preferredClass": "Both", "active": true }
   ],
   "boats": [
-    { "id": "b-101", "sailNumber": "5981", "name": "Yankee", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-102", "sailNumber": "5980", "name": "Harvest Moon", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-103", "sailNumber": "1988", "name": "Scholar", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-104", "sailNumber": "5984", "name": "Sinbad", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-105", "sailNumber": "3128", "name": "Tinker Bell", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-106", "sailNumber": "1173", "name": "Uno Mas", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-107", "sailNumber": "5982", "name": "Randy", "boatClass": "Rhodes 19", "active": true },
-    { "id": "b-108", "sailNumber": "1043", "name": "Susan B", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-101", "sailNumber": "1988", "name": "Scholar", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-102", "sailNumber": "1043", "name": "Susan B", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-103", "sailNumber": "5984", "name": "Sinbad", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-104", "sailNumber": "5981", "name": "Yankee", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-105", "sailNumber": "5980", "name": "Harvest Moon", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-106", "sailNumber": "3128", "name": "Tinker Bell", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-107", "sailNumber": "1173", "name": "Uno Mas", "boatClass": "Rhodes 19", "active": true },
+    { "id": "b-108", "sailNumber": "5982", "name": "Randy", "boatClass": "Rhodes 19", "active": true },
     { "id": "b-201", "sailNumber": "2736", "name": "Gone With The Wind", "boatClass": "J/24", "active": true },
     { "id": "b-202", "sailNumber": "5443", "name": "Bonnie Blue", "boatClass": "J/24", "active": true }
   ],
