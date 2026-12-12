@@ -16,9 +16,25 @@ import {
   Ship,
   Share2,
   FileSpreadsheet,
+  CloudUpload,
+  Settings,
+  AlertCircle,
 } from 'lucide-react';
 
 const RRS_CODES = ['FIN', 'OCS', 'DSQ', 'DNF', 'DNS', 'RET', 'DNC', 'ZFP', 'RDG'];
+
+const STORAGE_KEYS = {
+  GH_CONFIG: 'lsc_github_sync_config_v1',
+  DRAFT_DATA: 'lsc_race_draft_backup_v1',
+};
+
+const DEFAULT_GH_CONFIG = {
+  owner: 'landingssailing-maker',
+  repo: 'landings-sailing-scores',
+  branch: 'main',
+  path: 'public/data/race-data.json',
+  token: '',
+};
 
 const INITIAL_BOATS = [
   { id: 'b-101', sailNumber: '1988', name: 'Scholar', boatClass: 'Rhodes 19', active: true },
@@ -69,6 +85,15 @@ const INITIAL_MEMBERS = [
 
 const INITIAL_RACE_DAYS = [];
 
+function encodeUtf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
 function computeEntryPoints(entry, totalStarredInRace) {
   const effectiveFleet =
     entry.fleetSizeOverride && Number(entry.fleetSizeOverride) > 0
@@ -104,11 +129,24 @@ export default function App() {
   const [isReadOnly, setIsReadOnly] = useState(initialReadOnly);
   const [activeTab, setActiveTab] = useState('scoring');
   const [dataSourceLabel, setDataSourceLabel] = useState('Club Roster (31 Members / 10 Boats)');
-  const [statusMessage, setStatusMessage] = useState('');
+  const [statusBanner, setStatusBanner] = useState({ text: '', type: 'info' });
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  const [ghConfig, setGhConfig] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.GH_CONFIG);
+      return saved ? { ...DEFAULT_GH_CONFIG, ...JSON.parse(saved) } : DEFAULT_GH_CONFIG;
+    } catch {
+      return DEFAULT_GH_CONFIG;
+    }
+  });
+  const [showGhModal, setShowGhModal] = useState(false);
+  const [isSavingToGitHub, setIsSavingToGitHub] = useState(false);
 
   const [members, setMembers] = useState(INITIAL_MEMBERS);
   const [boats, setBoats] = useState(INITIAL_BOATS);
   const [raceDays, setRaceDays] = useState(INITIAL_RACE_DAYS);
+  const [isInitialLoaded, setIsInitialLoaded] = useState(false);
 
   const [selectedDayId, setSelectedDayId] = useState('');
   const [selectedRaceId, setSelectedRaceId] = useState('');
@@ -128,9 +166,9 @@ export default function App() {
   const [newBoatName, setNewBoatName] = useState('');
   const [newBoatClass, setNewBoatClass] = useState('Rhodes 19');
 
-  const notify = (msg) => {
-    setStatusMessage(msg);
-    setTimeout(() => setStatusMessage(''), 4000);
+  const notify = (text, type = 'info') => {
+    setStatusBanner({ text, type });
+    setTimeout(() => setStatusBanner({ text: '', type: 'info' }), 5500);
   };
 
   useEffect(() => {
@@ -157,11 +195,127 @@ export default function App() {
       })
       .catch(() => {
         setDataSourceLabel('Built-in Club Roster (31 Members / 10 Boats)');
+      })
+      .finally(() => {
+        if (active) setIsInitialLoaded(true);
       });
+
     return () => {
       active = false;
     };
   }, []);
+
+  // Keep a local browser draft backup whenever edits occur in Admin Edit Mode
+  useEffect(() => {
+    if (!isInitialLoaded || isReadOnly) return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.DRAFT_DATA,
+        JSON.stringify({
+          savedAt: new Date().toISOString(),
+          members,
+          boats,
+          raceDays,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [members, boats, raceDays, isInitialLoaded, isReadOnly]);
+
+  const markDirty = () => {
+    if (!isReadOnly) setHasUnsavedChanges(true);
+  };
+
+  const handleSaveGhConfig = (e) => {
+    e.preventDefault();
+    try {
+      localStorage.setItem(STORAGE_KEYS.GH_CONFIG, JSON.stringify(ghConfig));
+      setShowGhModal(false);
+      notify('GitHub sync settings saved to this browser.');
+    } catch {
+      notify('Could not save settings to browser storage.', 'error');
+    }
+  };
+
+  const handleCommitToGitHub = async () => {
+    if (isReadOnly) return;
+    if (!ghConfig.token?.trim()) {
+      setShowGhModal(true);
+      notify('Enter your GitHub Personal Access Token first to enable 1-click commits.', 'error');
+      return;
+    }
+
+    setIsSavingToGitHub(true);
+    try {
+      const owner = ghConfig.owner.trim();
+      const repo = ghConfig.repo.trim();
+      const branch = ghConfig.branch.trim() || 'main';
+      const cleanPath = ghConfig.path.trim().replace(/^\/+/, '');
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath}`;
+
+      const headers = {
+        Authorization: `Bearer ${ghConfig.token.trim()}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      };
+
+      // 1. Fetch existing file SHA if the file already exists in the repo
+      let existingSha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+        method: 'GET',
+        headers,
+      });
+
+      if (getRes.ok) {
+        const fileMeta = await getRes.json();
+        existingSha = fileMeta.sha;
+      } else if (getRes.status !== 404) {
+        const errData = await getRes.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub lookup failed (${getRes.status})`);
+      }
+
+      // 2. Build JSON payload and commit directly via GitHub Contents API
+      const payload = {
+        club: 'Landings Sailing Club',
+        updatedAt: new Date().toISOString(),
+        members,
+        boats,
+        raceDays,
+      };
+      const jsonString = JSON.stringify(payload, null, 2);
+      const encodedContent = encodeUtf8ToBase64(jsonString);
+
+      const putBody = {
+        message: `Update race results (${new Date().toLocaleDateString('en-US')})`,
+        content: encodedContent,
+        branch,
+      };
+      if (existingSha) putBody.sha = existingSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(putBody),
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub commit failed (${putRes.status})`);
+      }
+
+      setHasUnsavedChanges(false);
+      setDataSourceLabel('public/data/race-data.json (Synced)');
+      notify(
+        'Committed directly to GitHub! Live View-Only standings will update in ~1 minute after GitHub Actions finishes.'
+      );
+    } catch (err) {
+      notify(`GitHub Save Error: ${err.message}`, 'error');
+    } finally {
+      setIsSavingToGitHub(false);
+    }
+  };
 
   const selectedDay = useMemo(
     () => raceDays.find((d) => d.id === selectedDayId) || raceDays[0] || null,
@@ -328,6 +482,7 @@ export default function App() {
     setSelectedDayId(dayId);
     setSelectedRaceId(race1Id);
     setNewDayTitle('');
+    markDirty();
     notify('Created new race day. Add boats and assign skippers/crew below.');
   };
 
@@ -347,8 +502,7 @@ export default function App() {
           crewIds: [...(en.crewIds || ['', '', ''])],
           finishPos: en.finishPos ?? '',
           rrsCode: 'FIN',
-          fleetSizeOverride:
-            raceClass === 'J/24' ? (en.fleetSizeOverride ?? 7) : null,
+          fleetSizeOverride: raceClass === 'J/24' ? (en.fleetSizeOverride ?? 7) : null,
         }))
       : [];
 
@@ -363,6 +517,7 @@ export default function App() {
       prev.map((d) => (d.id === selectedDay.id ? { ...d, races: [...d.races, newRace] } : d))
     );
     setSelectedRaceId(newRace.id);
+    markDirty();
     notify(
       carriedEntries.length > 0
         ? `Added ${newRace.name} with ${carriedEntries.length} boat${carriedEntries.length === 1 ? '' : 's'} & crew copied from ${templateRace.name}.`
@@ -401,6 +556,7 @@ export default function App() {
       })
     );
     setBoatToAdd('');
+    markDirty();
   };
 
   const updateEntryField = (boatId, updater) => {
@@ -420,6 +576,7 @@ export default function App() {
         };
       })
     );
+    markDirty();
   };
 
   const handleSwapHelmWithFirstCrew = (entry) => {
@@ -457,6 +614,7 @@ export default function App() {
         };
       })
     );
+    markDirty();
   };
 
   const toggleRcVolunteer = (memberId) => {
@@ -471,6 +629,7 @@ export default function App() {
         return { ...d, rcMemberIds: next };
       })
     );
+    markDirty();
   };
 
   const handleAddMember = (e) => {
@@ -486,6 +645,7 @@ export default function App() {
       },
     ]);
     setNewMemberName('');
+    markDirty();
     notify('Added club member.');
   };
 
@@ -524,12 +684,13 @@ export default function App() {
 
     if (added.length > 0) {
       setMembers((prev) => [...prev, ...added]);
+      markDirty();
     }
     setBulkMembersText('');
     notify(
       `Imported ${added.length} member${added.length === 1 ? '' : 's'}${
         skipped > 0 ? ` (${skipped} duplicate${skipped === 1 ? '' : 's'} skipped)` : ''
-      }. Click "Download race-data.json" to save.`
+      }. Click "Save to GitHub" to publish.`
     );
   };
 
@@ -547,6 +708,7 @@ export default function App() {
   const handleDeleteMember = (memberId) => {
     if (isReadOnly) return;
     setMembers((prev) => prev.filter((m) => m.id !== memberId));
+    markDirty();
   };
 
   const handleAddBoat = (e) => {
@@ -564,12 +726,14 @@ export default function App() {
     ]);
     setNewSailNum('');
     setNewBoatName('');
+    markDirty();
     notify('Added boat to fleet.');
   };
 
   const handleDeleteBoat = (boatId) => {
     if (isReadOnly) return;
     setBoats((prev) => prev.filter((b) => b.id !== boatId));
+    markDirty();
   };
 
   const handleDownloadJson = () => {
@@ -587,7 +751,7 @@ export default function App() {
     a.download = 'race-data.json';
     a.click();
     URL.revokeObjectURL(url);
-    notify('Downloaded race-data.json — commit this file to public/data/race-data.json on GitHub.');
+    notify('Downloaded backup race-data.json.');
   };
 
   const handleUploadJson = (e) => {
@@ -601,9 +765,10 @@ export default function App() {
         if (Array.isArray(parsed.boats)) setBoats(parsed.boats);
         if (Array.isArray(parsed.raceDays)) setRaceDays(parsed.raceDays);
         setDataSourceLabel(file.name);
+        markDirty();
         notify(`Loaded ${file.name}`);
       } catch {
-        notify('Invalid JSON file.');
+        notify('Invalid JSON file.', 'error');
       }
     };
     reader.readAsText(file);
@@ -643,20 +808,49 @@ export default function App() {
               Copy View-Only URL
             </button>
 
-            <button
-              onClick={handleDownloadJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Download race-data.json
-            </button>
-
             {!isReadOnly && (
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
-                <Upload className="w-3.5 h-3.5" />
-                Load JSON
-                <input type="file" accept="application/json" onChange={handleUploadJson} className="hidden" />
-              </label>
+              <>
+                <button
+                  onClick={handleCommitToGitHub}
+                  disabled={isSavingToGitHub}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white transition ${
+                    hasUnsavedChanges
+                      ? 'bg-emerald-500 hover:bg-emerald-400 ring-2 ring-emerald-300/60'
+                      : 'bg-emerald-600 hover:bg-emerald-500'
+                  } disabled:opacity-60`}
+                >
+                  <CloudUpload className="w-3.5 h-3.5" />
+                  {isSavingToGitHub
+                    ? 'Committing...'
+                    : hasUnsavedChanges
+                    ? 'Save to GitHub *'
+                    : 'Save to GitHub'}
+                </button>
+
+                <button
+                  onClick={() => setShowGhModal(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                  title="Configure GitHub Token"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  GitHub Setup
+                </button>
+
+                <button
+                  onClick={handleDownloadJson}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                  title="Download local backup JSON"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export JSON
+                </button>
+
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  Load JSON
+                  <input type="file" accept="application/json" onChange={handleUploadJson} className="hidden" />
+                </label>
+              </>
             )}
 
             <button
@@ -699,11 +893,121 @@ export default function App() {
         </div>
       </header>
 
-      {statusMessage && (
+      {/* GitHub Direct Commit Setup Modal */}
+      {showGhModal && !isReadOnly && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveGhConfig}
+            className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <CloudUpload className="w-5 h-5 text-emerald-600" />
+                Direct GitHub Commit Setup
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowGhModal(false)}
+                className="text-slate-400 hover:text-slate-700 text-sm font-semibold"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Your token is stored only in this browser&apos;s local storage and is never uploaded to GitHub. Create a fine-grained token with{' '}
+              <strong>Contents: Read and write</strong> permission for this repository.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Owner / Org</label>
+                <input
+                  type="text"
+                  required
+                  value={ghConfig.owner}
+                  onChange={(e) => setGhConfig((c) => ({ ...c, owner: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Repository</label>
+                <input
+                  type="text"
+                  required
+                  value={ghConfig.repo}
+                  onChange={(e) => setGhConfig((c) => ({ ...c, repo: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Branch</label>
+                <input
+                  type="text"
+                  required
+                  value={ghConfig.branch}
+                  onChange={(e) => setGhConfig((c) => ({ ...c, branch: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Data File Path</label>
+                <input
+                  type="text"
+                  required
+                  value={ghConfig.path}
+                  onChange={(e) => setGhConfig((c) => ({ ...c, path: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                GitHub Personal Access Token
+              </label>
+              <input
+                type="password"
+                required
+                placeholder="github_pat_..."
+                value={ghConfig.token}
+                onChange={(e) => setGhConfig((c) => ({ ...c, token: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowGhModal(false)}
+                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white"
+              >
+                Save Settings
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {statusBanner.text && (
         <div className="max-w-7xl mx-auto px-4 pt-4">
-          <div className="bg-sky-50 border border-sky-200 text-sky-900 px-4 py-2.5 rounded-lg text-sm flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
-            <span>{statusMessage}</span>
+          <div
+            className={`px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 border ${
+              statusBanner.type === 'error'
+                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                : 'bg-sky-50 border-sky-200 text-sky-900'
+            }`}
+          >
+            {statusBanner.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
+            )}
+            <span>{statusBanner.text}</span>
           </div>
         </div>
       )}
