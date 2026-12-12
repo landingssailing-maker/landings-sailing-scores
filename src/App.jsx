@@ -103,7 +103,7 @@ export default function App() {
 
   const [isReadOnly, setIsReadOnly] = useState(initialReadOnly);
   const [activeTab, setActiveTab] = useState('scoring');
-  const [dataSourceLabel, setDataSourceLabel] = useState('Club Roster (31 Members)');
+  const [dataSourceLabel, setDataSourceLabel] = useState('Club Roster (31 Members / 10 Boats)');
   const [statusMessage, setStatusMessage] = useState('');
 
   const [members, setMembers] = useState(INITIAL_MEMBERS);
@@ -156,7 +156,7 @@ export default function App() {
         setDataSourceLabel('public/data/race-data.json');
       })
       .catch(() => {
-        setDataSourceLabel('Built-in Club Roster (31 Members)');
+        setDataSourceLabel('Built-in Club Roster (31 Members / 10 Boats)');
       });
     return () => {
       active = false;
@@ -333,18 +333,41 @@ export default function App() {
 
   const handleAddRaceToDay = (raceClass = 'Rhodes 19') => {
     if (isReadOnly || !selectedDay) return;
-    const nextNum = (selectedDay.races?.length || 0) + 1;
+    const existingRaces = selectedDay.races || [];
+    const nextNum = existingRaces.length + 1;
+
+    const templateRace =
+      [...existingRaces].reverse().find((r) => r.raceClass === raceClass && r.entries?.length > 0) ||
+      [...existingRaces].reverse().find((r) => r.entries?.length > 0);
+
+    const carriedEntries = templateRace
+      ? templateRace.entries.map((en) => ({
+          boatId: en.boatId,
+          skipperId: en.skipperId || '',
+          crewIds: [...(en.crewIds || ['', '', ''])],
+          finishPos: en.finishPos ?? '',
+          rrsCode: 'FIN',
+          fleetSizeOverride:
+            raceClass === 'J/24' ? (en.fleetSizeOverride ?? 7) : null,
+        }))
+      : [];
+
     const newRace = {
       id: `r-${Date.now()}`,
       name: `R${nextNum}${raceClass === 'J/24' ? ' - J/24' : ''}`,
       raceClass,
-      entries: [],
+      entries: carriedEntries,
     };
+
     setRaceDays((prev) =>
       prev.map((d) => (d.id === selectedDay.id ? { ...d, races: [...d.races, newRace] } : d))
     );
     setSelectedRaceId(newRace.id);
-    notify(`Added ${newRace.name}`);
+    notify(
+      carriedEntries.length > 0
+        ? `Added ${newRace.name} with ${carriedEntries.length} boat${carriedEntries.length === 1 ? '' : 's'} & crew copied from ${templateRace.name}.`
+        : `Added ${newRace.name}`
+    );
   };
 
   const handleAddBoatToRace = () => {
@@ -372,7 +395,7 @@ export default function App() {
         return {
           ...d,
           races: d.races.map((r) =>
-            r.id === selectedRace.id ? { ...r, entries: [...r.entries, newEntry] } : r
+            r.id === selectedRace.id ? { ...r, entries: [newEntry, ...r.entries] } : r
           ),
         };
       })
@@ -1078,7 +1101,7 @@ export default function App() {
                 </>
               ) : (
                 <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
-                  Create a new Race Day on the left to start scoring with your 31 club members.
+                  Create a new Race Day on the left to start scoring with your 31 club members and 10 club boats.
                 </div>
               )}
             </div>
@@ -1294,7 +1317,7 @@ export default function App() {
                 <form onSubmit={handleAddBoat} className="flex flex-wrap gap-2">
                   <input
                     type="text"
-                    placeholder="Sail # (e.g. R19-109)"
+                    placeholder="Sail # (e.g. 1988)"
                     value={newSailNum}
                     onChange={(e) => setNewSailNum(e.target.value)}
                     className="w-36 rounded-lg border border-slate-300 px-3 py-2 text-sm"
