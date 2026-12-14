@@ -1,6 +1,6 @@
 {
   "club": "Landings Sailing Club",
-  "updatedAt": "2026-12-14T01:02:00.726Z",
+  "updatedAt": "2026-12-14T01:06:16.205Z",
   "members": [
     {
       "id": "m-1",
@@ -164,12 +164,6 @@
       "preferredClass": "Both",
       "active": true
     },
-        {
-      "id": "m-1797210039055",
-      "name": "Doug Powelson",
-      "preferredClass": "Both",
-      "active": true
-    },
     {
       "id": "m-28",
       "name": "Mike Rouzee",
@@ -191,6 +185,12 @@
     {
       "id": "m-31",
       "name": "Steve Terrio",
+      "preferredClass": "Both",
+      "active": true
+    },
+    {
+      "id": "m-1797210039055",
+      "name": "Doug Powelson",
       "preferredClass": "Both",
       "active": true
     }
