@@ -164,6 +164,12 @@
       "preferredClass": "Both",
       "active": true
     },
+        {
+      "id": "m-1797210039055",
+      "name": "Doug Powelson",
+      "preferredClass": "Both",
+      "active": true
+    },
     {
       "id": "m-28",
       "name": "Mike Rouzee",
@@ -185,12 +191,6 @@
     {
       "id": "m-31",
       "name": "Steve Terrio",
-      "preferredClass": "Both",
-      "active": true
-    },
-    {
-      "id": "m-1797210039055",
-      "name": "Doug Powelson",
       "preferredClass": "Both",
       "active": true
     }
