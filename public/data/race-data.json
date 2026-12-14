@@ -1,6 +1,6 @@
 {
   "club": "Landings Sailing Club",
-  "updatedAt": "2026-12-14T00:56:56.428Z",
+  "updatedAt": "2026-12-14T01:02:00.726Z",
   "members": [
     {
       "id": "m-1",
@@ -187,6 +187,12 @@
       "name": "Steve Terrio",
       "preferredClass": "Both",
       "active": true
+    },
+    {
+      "id": "m-1797210039055",
+      "name": "Doug Powelson",
+      "preferredClass": "Both",
+      "active": true
     }
   ],
   "boats": [
@@ -261,5 +267,145 @@
       "active": true
     }
   ],
-  "raceDays": []
+  "raceDays": [
+    {
+      "id": "rd-1797209850073",
+      "date": "2026-12-14",
+      "title": "Club Racing - Rabbit Start",
+      "venue": "Landings Harbor",
+      "isRegatta": false,
+      "rcMemberIds": [],
+      "races": [
+        {
+          "id": "r-1797209850073-1",
+          "name": "R1",
+          "raceClass": "Rhodes 19",
+          "entries": [
+            {
+              "boatId": "b-106",
+              "skipperId": "m-2",
+              "crewIds": [
+                "m-29",
+                "",
+                ""
+              ],
+              "finishPos": 3,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-107",
+              "skipperId": "m-22",
+              "crewIds": [
+                "m-16",
+                "",
+                ""
+              ],
+              "finishPos": 1,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-108",
+              "skipperId": "m-28",
+              "crewIds": [
+                "m-13",
+                "m-1797210039055",
+                ""
+              ],
+              "finishPos": 2,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            }
+          ]
+        },
+        {
+          "id": "r-1797209957190",
+          "name": "R2",
+          "raceClass": "Rhodes 19",
+          "entries": [
+            {
+              "boatId": "b-106",
+              "skipperId": "m-2",
+              "crewIds": [
+                "m-29",
+                "",
+                ""
+              ],
+              "finishPos": 2,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-107",
+              "skipperId": "m-22",
+              "crewIds": [
+                "m-16",
+                "",
+                ""
+              ],
+              "finishPos": 1,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-108",
+              "skipperId": "m-28",
+              "crewIds": [
+                "m-13",
+                "m-1797210039055",
+                ""
+              ],
+              "finishPos": 3,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            }
+          ]
+        },
+        {
+          "id": "r-1797209985258",
+          "name": "R3",
+          "raceClass": "Rhodes 19",
+          "entries": [
+            {
+              "boatId": "b-106",
+              "skipperId": "m-2",
+              "crewIds": [
+                "m-29",
+                "",
+                ""
+              ],
+              "finishPos": 3,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-107",
+              "skipperId": "m-22",
+              "crewIds": [
+                "m-16",
+                "",
+                ""
+              ],
+              "finishPos": 1,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            },
+            {
+              "boatId": "b-108",
+              "skipperId": "m-28",
+              "crewIds": [
+                "m-13",
+                "m-1797210039055",
+                ""
+              ],
+              "finishPos": 2,
+              "rrsCode": "FIN",
+              "fleetSizeOverride": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
